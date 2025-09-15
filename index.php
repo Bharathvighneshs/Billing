@@ -40,6 +40,8 @@ if (!$conn) {
             <button class="tab-btn" data-tab="reports" id="reportsTab" onclick="showTab('reports',this); loadReports()">
                 <i class="fas fa-chart-bar"></i> Reports
             </button>
+
+            <a href="./demo.html">date_modify</a>
         </nav>
 
         <!-- Billing Tab -->
@@ -628,7 +630,8 @@ function closeBillModal() {
 }
 
 function showBillPreview(transaction) {
-    
+    console.log("showBillPreview CALLED", transaction);
+
     const billPreview = document.getElementById('billPreview');
     billPreview.innerHTML = `
         <div class="bill-header">
@@ -656,16 +659,20 @@ function showBillPreview(transaction) {
                     <tr>
                         <th>Item</th>
                         <th>Qty</th>
-                        <th>Rate</th>
-                        <th>Amount</th>
+                        <th>price</th>
+                        <th>Taxrate</th>
+                        <th>Taxamt</th>
+                        <th>Total</th>
                     </tr>
                 </thead>
                 <tbody>
-                    ${transaction.items.map(item => `
+                    ${transaction.items.map(item=> `
                         <tr>
                             <td>${item.name}</td>
                             <td>${item.quantity}</td>
                             <td>₹${item.price.toFixed(2)}</td>
+                            <td>${item.taxRate}%</td>
+                            <td>₹${item.taxAmount}</td>
                             <td>₹${(item.price * item.quantity).toFixed(2)}</td>
                         </tr>
                     `).join('')}
@@ -935,11 +942,13 @@ function processPayment() {
     // }
 
     // Prepare transaction object
+    console.log("Cart contents at payment:", cart); //check
+
     const transaction = {
         txnId: 'TXN_' + Date.now(),
         customer: { name: customerName, mobile: customerMobile },
         items: cart.map(i => ({
-            id: i.id,
+            id: i.productId,
             name: i.name,
             price: i.price,
             quantity: i.quantity,
@@ -968,7 +977,8 @@ function processPayment() {
             updateBillSummary();
             closePaymentModal();
             clearCart();
-          
+           
+
             let txn = res.transaction;
                 showBillPreview({
                     id: txn.id,

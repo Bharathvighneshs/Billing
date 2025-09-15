@@ -11,6 +11,10 @@ if (!$conn) {
 
 // Get JSON data from JS
 $data = json_decode(file_get_contents('php://input'), true);
+
+// DEBUG: log input (for checking what frontend sends)
+file_put_contents("debug_log.txt", print_r($data, true));
+
 if (!$data) {
     echo json_encode(['success' => false, 'error' => 'Invalid data']);
     exit;
@@ -23,7 +27,6 @@ if (!$customerName || !$customerMobile) {
     echo json_encode(['success' => false, 'error' => 'Customer information missing']);
     exit;
 }
-
 
 // Save customer if not exists
 $checkCustomer = mysqli_query($conn, "SELECT id FROM customers WHERE mobile='$customerMobile'");
@@ -64,14 +67,20 @@ if (!empty($data['items']) && is_array($data['items'])) {
         $quantity = isset($item['quantity']) ? (int)$item['quantity'] : 0;
         $price = isset($item['price']) ? (float)$item['price'] : 0;
         $taxRate = isset($item['taxRate']) ? (float)$item['taxRate'] : 0;
+        $name = isset($item['name']) ? mysqli_real_escape_string($conn, $item['name']) : '';
 
         if ($productId && $quantity) {
             $itemTax = $taxRate ? ($price * $quantity * $taxRate / 100) : 0;
             $amount = $price * $quantity;
 
+            $cgst = $sgst = $itemTax / 2;
+            $igst = 0; // Modify logic if you want IGST instead (interstate sales)
+
+            // Insert item with CGST/SGST/IGST
             mysqli_query($conn, "INSERT INTO transaction_items 
-                (transaction_id, product_id, product_name, quantity, rate, amount, tax_rate) 
-                VALUES ('$transactionId', '$productId', '{$item['name']}', '$quantity', '$price', '$amount', '$taxRate')");
+                (transaction_id, product_id, product_name, quantity, rate, amount, tax_rate, cgst, sgst, igst) 
+                VALUES ('$txnId', '$productId', '$name', '$quantity', '$price', '$amount', '$taxRate', '$cgst', '$sgst', '$igst')");
+
 
             mysqli_query($conn, "UPDATE products SET stock = stock - $quantity WHERE id = $productId");
 

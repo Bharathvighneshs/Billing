@@ -355,6 +355,53 @@ input:focus, select:focus, textarea:focus {
     grid-template-columns: 2fr 1fr;
     gap: var(--spacing-md);
 }
+  
+
+/* bill styles */
+.bill-container {
+    width: 800px;          /* adjust width */
+    max-width: 95%;        /* responsive */
+    margin: 20px auto;     /* center horizontally */
+    padding: 20px;
+    border: 1px solid #ccc;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    background-color: #fff;
+    font-family: Arial, sans-serif;
+}
+
+.bill-items table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.bill-items th, .bill-items td {
+    padding: 8px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.bill-totals {
+    margin-top: 15px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+}
+
+.summary-row.total {
+    font-size: 1.1em;
+    font-weight: bold;
+}
+
+.bill-footer {
+    text-align: center;
+    margin-top: 20px;
+    font-style: italic;
+}
+
 
 /* Customer Section */
 .customer-form {

@@ -1,0 +1,28 @@
+Array
+(
+    [txnId] => TXN_1757890988188
+    [customer] => Array
+        (
+            [name] => bharath
+            [mobile] => 7012788052
+        )
+
+    [items] => Array
+        (
+            [0] => Array
+                (
+                    [id] => 4
+                    [name] => Sugar
+                    [price] => 56
+                    [quantity] => 2
+                    [taxRate] => 18
+                )
+
+        )
+
+    [subtotal] => 112
+    [discount] => 0
+    [tax] => 20.16
+    [grandTotal] => 132.16
+    [payment_method] => cash
+)

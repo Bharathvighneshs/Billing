@@ -1,0 +1,330 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GSTR-1 Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f7f7f7;
+        }
+        h2 {
+            text-align: center;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            background-color: #ddd;
+            border: 1px solid #ccc;
+            border-bottom: none;
+        }
+        .tab.active {
+            background-color: #fff;
+            font-weight: bold;
+        }
+        .tab-content {
+            border: 1px solid #ccc;
+            padding: 15px;
+            background-color: #fff;
+        }
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .filters select, .filters button {
+            padding: 7px;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        table th, table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        table th {
+            background-color: #eee;
+        }
+        .btn {
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+            border: none;
+        }
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+            border: none;
+        }
+
+        /* Modal CSS */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            padding-top: 100px; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fff;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 350px;
+            border-radius: 5px;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 7px;
+            margin: 8px 0;
+            box-sizing: border-box;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+    </style>
+</head>
+<body>
+
+<h2>GSTR-1 Report (B2C)</h2>
+
+<!-- Tabs -->
+<div class="tabs">
+    <div class="tab active" id="salesTab" onclick="showTab('sales')">Sales</div>
+    <div class="tab" id="returnsTab" onclick="showTab('returns')">Sales Return</div>
+</div>
+
+<!-- Filters -->
+<div class="filters">
+    <div>
+        <label for="duration">Duration:</label><br>
+        <select id="duration">
+            <option value="today">Today</option>
+            <option value="1month">Last 1 Month</option>
+            <option value="3month">Last 3 Months</option>
+            <option value="1year">Last 1 Year</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="downloadType">Download:</label><br>
+        <select id="downloadType">
+            <option value="json">JSON</option>
+            <option value="excel">Excel</option>
+            <option value="pdf">PDF</option>
+        </select>
+    </div>
+
+    <div style="align-self: flex-end;">
+        <button class="btn btn-primary" onclick="downloadReport()">Download</button>
+        <button class="btn btn-success" onclick="openEmailModal()">Send Email</button>
+    </div>
+</div>
+
+<!-- Tab Content -->
+<div class="tab-content">
+    <!-- Sales Table -->
+    <div id="sales" style="display:block;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice No</th>
+                    <th>Date</th>
+                    <th>Customer Name</th>
+                    <th>Total</th>
+                    <th>CGST</th>
+                    <th>SGST</th>
+                    <th>IGST</th>
+                </tr>
+            </thead>
+            <tbody id="salesData">
+                <!-- Data filled dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Sales Return Table -->
+    <div id="returns" style="display:none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Credit Note No</th>
+                    <th>Date</th>
+                    <th>Original Invoice</th>
+                    <th>Total</th>
+                    <th>CGST</th>
+                    <th>SGST</th>
+                    <th>IGST</th>
+                </tr>
+            </thead>
+            <tbody id="returnsData">
+                <!-- Data filled dynamically -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Email Modal -->
+<div id="emailModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEmailModal()">&times;</span>
+        <h3>Send Report Email</h3>
+        <label>From:</label>
+        <input type="email" id="fromEmail" placeholder="Enter your email">
+        <label>To:</label>
+        <input type="email" id="toEmail" placeholder="Enter recipient email">
+        <button class="btn btn-success" style="width: 100%;" onclick="sendEmailModal()">Send</button>
+    </div>
+</div>
+
+<script>
+    function showTab(tab) {
+        document.getElementById('sales').style.display = tab === 'sales' ? 'block' : 'none';
+        document.getElementById('returns').style.display = tab === 'returns' ? 'block' : 'none';
+        document.getElementById('salesTab').classList.toggle('active', tab === 'sales');
+        document.getElementById('returnsTab').classList.toggle('active', tab === 'returns');
+    }
+
+    function downloadReport() {
+        let type = document.getElementById('downloadType').value;
+        alert("Download report as " + type + " (functionality to be implemented)");
+    }
+
+    function openEmailModal() {
+        document.getElementById('emailModal').style.display = 'block';
+    }
+
+    function closeEmailModal() {
+        document.getElementById('emailModal').style.display = 'none';
+    }
+
+    function sendEmailModal() {
+        let from = document.getElementById('fromEmail').value;
+        let to = document.getElementById('toEmail').value;
+        if(from && to) {
+            alert("Send report from " + from + " to " + to + " (functionality to be implemented)");
+            closeEmailModal();
+        } else {
+            alert("Please enter both From and To email addresses");
+        }
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        let modal = document.getElementById('emailModal');
+        if(event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+    function fetchSalesData() {
+    let duration = document.getElementById('duration').value;
+    fetch('get_sales.php?duration=' + duration)
+    .then(response => response.json())
+    .then(data => {
+        let tbody = document.getElementById('salesData');
+        tbody.innerHTML = '';
+        data.forEach(row => {
+            tbody.innerHTML += `<tr>
+                <td>${row.transaction_id}</td>
+                <td>${row.created_at}</td>
+                <td>${row.customer_name}</td>
+                <td>${row.grand_total}</td>
+                <td>${row.cgst}</td>
+                <td>${row.sgst}</td>
+                <td>${row.igst}</td>
+            </tr>`;
+        });
+    });
+}
+
+function fetchReturnData() {
+    let duration = document.getElementById('duration').value;
+    fetch('get_returns.php?duration=' + duration)
+    .then(response => response.json())
+    .then(data => {
+        let tbody = document.getElementById('returnsData');
+        tbody.innerHTML = '';
+        data.forEach(row => {
+            tbody.innerHTML += `<tr>
+                <td>${row.credit_note_no}</td>
+                <td>${row.credit_note_date}</td>
+                <td>${row.original_invoice}</td>
+                <td>${row.total}</td>
+                <td>${row.cgst}</td>
+                <td>${row.sgst}</td>
+                <td>${row.igst}</td>
+            </tr>`;
+        });
+    });
+}
+
+// Call fetch functions on page load
+fetchSalesData();
+fetchReturnData();
+
+// Call again when duration changes
+document.getElementById('duration').addEventListener('change', () => {
+    fetchSalesData();
+    fetchReturnData();
+});
+function downloadReport() {
+    let type = document.getElementById('downloadType').value;
+    let duration = document.getElementById('duration').value;
+    window.location.href = `download_gstr1.php?type=${type}&duration=${duration}`;
+}
+function sendEmailModal() {
+    let from = document.getElementById('fromEmail').value;
+    let to = document.getElementById('toEmail').value;
+    let type = document.getElementById('downloadType').value;
+
+    if(from && to){
+        fetch('send_email.php', {
+            method: 'POST',
+            headers: {'Content-Type':'application/x-www-form-urlencoded'},
+            body: `from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&type=${type}`
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.status == 'success'){
+                alert("Email sent successfully");
+                closeEmailModal();
+            } else {
+                alert("Error sending email");
+            }
+        });
+    } else {
+        alert("Please enter both From and To email addresses");
+    }
+}
+
+</script>
+
+</body>
+</html>

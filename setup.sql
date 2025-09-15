@@ -47,3 +47,22 @@ CREATE TABLE transaction_items (
     amount DECIMAL(10,2),
     tax_rate DECIMAL(5,2)
 );
+
+ALTER TABLE transaction_items 
+ADD COLUMN cgst DECIMAL(10,2) AFTER tax_rate,
+ADD COLUMN sgst DECIMAL(10,2) AFTER cgst,
+ADD COLUMN igst DECIMAL(10,2) AFTER sgst;
+
+
+CREATE TABLE sales_returns (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    transaction_id VARCHAR(50),   -- original transaction
+    product_id INT,
+    quantity INT,
+    taxable_value DECIMAL(10,2),
+    cgst DECIMAL(10,2),
+    sgst DECIMAL(10,2),
+    igst DECIMAL(10,2),
+    credit_note_no VARCHAR(50) NOT NULL,
+    credit_note_date DATE NOT NULL
+);
